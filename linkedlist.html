@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linked List Visualizer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            --secondary-gradient: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+            --accent-gradient: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            --success-gradient: linear-gradient(135deg, #0ba360 0%, #3cba92 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-gradient: linear-gradient(135deg, #434343 0%, #000000 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-dark: #2d3436;
+            --text-light: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 25px;
+            background: var(--card-bg);
+            border: none;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            background: var(--secondary-gradient);
+            color: var(--text-light);
+            padding: 18px 25px;
+            cursor: pointer;
+            border-bottom: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 700;
+        }
+
+        h1 {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .linked-list-container {
+            min-height: 300px;
+            border: 2px dashed #adb5bd;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            background: rgba(108, 117, 125, 0.05);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-items: flex-start;
+            transition: var(--transition);
+            position: relative;
+            overflow: auto;
+            transform-origin: 0 0;
+        }
+
+        .node {
+            display: flex;
+            align-items: center;
+            margin: 15px;
+            position: relative;
+            animation: fadeIn 0.5s ease-in;
+            flex-direction: column;
+            min-width: 90px;
+        }
+
+        .node-value {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--secondary-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-light);
+            font-weight: bold;
+            font-size: 22px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 2;
+            transition: var(--transition);
+        }
+
+        .node-value:hover {
+            transform: scale(1.05);
+        }
+
+        .node-address {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 8px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        .node-label {
+            font-size: 12px;
+            color: var(--text-dark);
+            margin-top: 8px;
+            text-align: center;
+            font-weight: bold;
+            background: #f8f9fa;
+            padding: 3px 8px;
+            border-radius: 10px;
+        }
+
+        .null-pointer {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #adb5bd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-light);
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .arrow-container {
+            position: absolute;
+            right: -35px;
+            top: 35px;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .arrow {
+            width: 30px;
+            height: 3px;
+            background: #6c757d;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        .arrow::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: -5px;
+            width: 12px;
+            height: 12px;
+            border-top: 3px solid #6c757d;
+            border-right: 3px solid #6c757d;
+            transform: rotate(45deg);
+            transition: border-color 0.5s ease;
+        }
+
+        .arrow.active {
+            background: #ff6f61;
+        }
+
+        .arrow.active::after {
+            border-top: 3px solid #ff6f61;
+            border-right: 3px solid #ff6f61;
+        }
+
+        .back-arrow-container {
+            position: absolute;
+            left: -35px;
+            top: 35px;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .back-arrow {
+            width: 30px;
+            height: 3px;
+            background: #6c757d;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        .back-arrow::after {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: -5px;
+            width: 12px;
+            height: 12px;
+            border-top: 3px solid #6c757d;
+            border-left: 3px solid #6c757d;
+            transform: rotate(-45deg);
+            transition: border-color 0.5s ease;
+        }
+
+        .back-arrow.active {
+            background: #ff6f61;
+        }
+
+        .back-arrow.active::after {
+            border-top: 3px solid #ff6f61;
+            border-left: 3px solid #ff6f61;
+        }
+
+        .circular-arrow {
+            position: absolute;
+            bottom: -45px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-45deg);
+            width: 60px;
+            height: 60px;
+            border: 3px solid #8e44ad;
+            border-radius: 50%;
+            border-left: none;
+            border-top: none;
+            z-index: 1;
+            transition: border-color 0.5s ease;
+        }
+
+        .circular-arrow::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: -6px;
+            width: 12px;
+            height: 12px;
+            border-top: 3px solid #8e44ad;
+            border-right: 3px solid #8e44ad;
+            transform: rotate(45deg);
+        }
+
+        .circular-arrow.active {
+            border-color: #ff6f61;
+        }
+
+        .circular-arrow.active::after {
+            border-top: 3px solid #ff6f61;
+            border-right: 3px solid #ff6f61;
+        }
+
+        .found-arrow {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 25px;
+            height: 25px;
+            border-bottom: 3px solid #ffc107;
+            border-right: 3px solid #ffc107;
+            transform: rotate(45deg) translateX(-50%);
+            z-index: 3;
+        }
+
+        .slow-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            border: 3px solid #17a2b8;
+            border-radius: 50%;
+            z-index: 3;
+            background: white;
+        }
+
+        .fast-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            border: 3px solid #fd7e14;
+            border-radius: 50%;
+            z-index: 3;
+            background: white;
+        }
+
+        .meeting-point {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .btn {
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-gradient {
+            background-image: var(--secondary-gradient);
+            border: none;
+            color: var(--text-light);
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+            color: var(--text-light);
+            background-image: var(--primary-gradient);
+        }
+
+        .btn-danger {
+            background-image: var(--warning-gradient);
+            border: none;
+            color: var(--text-light);
+        }
+
+        .btn-danger:hover {
+            background-image: var(--warning-gradient);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+            color: var(--text-light);
+        }
+
+        .btn-info {
+            background-image: var(--info-gradient);
+            border: none;
+            color: var(--text-light);
+        }
+
+        .btn-info:hover {
+            background-image: var(--info-gradient);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+            color: var(--text-light);
+        }
+
+        .btn-warning {
+            background-image: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            border: none;
+            color: var(--text-dark);
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary {
+            background-image: var(--dark-gradient);
+            border: none;
+            color: var(--text-light);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+            color: var(--text-light);
+        }
+
+        .form-control {
+            border-radius: 50px;
+            padding: 12px 20px;
+            border: 2px solid #e9ecef;
+            font-weight: 500;
+        }
+
+        .form-control:focus {
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 0.25rem rgba(106, 17, 203, 0.25);
+        }
+
+        .operation-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .operation-section h4 {
+            color: #6a11cb;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .operation-section h4 i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .found-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in, fadeOut 3s ease-out 2s forwards;
+            font-weight: 500;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in, fadeOut 3s ease-out 2s forwards;
+            font-weight: 500;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; display: none; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7); }
+            50% { transform: scale(1.2); box-shadow: 0 0 20px 10px rgba(255, 193, 7, 0.3); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); }
+        }
+
+        .highlight {
+            animation: highlight 1s ease;
+        }
+
+        @keyframes highlight {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); box-shadow: 0 0 20px #ffc107; }
+            100% { transform: scale(1); }
+        }
+
+        .traverse {
+            animation: traverse 0.5s ease;
+        }
+
+        @keyframes traverse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); box-shadow: 0 0 10px #17a2b8; }
+            100% { transform: scale(1); }
+        }
+
+        .stats {
+            background: #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .stats h5 {
+            color: #6a11cb;
+            font-weight: 600;
+        }
+
+        .analytics-table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .analytics-table th, .analytics-table td {
+            padding: 12px;
+            text-align: left;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .analytics-table th {
+            background: var(--secondary-gradient);
+            color: var(--text-light);
+        }
+
+        .snapshots {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .snapshot {
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin-bottom: 12px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .performance-chart-container {
+            max-width: 100%;
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .nlp-input {
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        .zoom-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 10;
+            display: flex;
+            gap: 8px;
+        }
+
+        .zoom-btn {
+            background: var(--secondary-gradient);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .zoom-btn:hover {
+            background: var(--primary-gradient);
+            transform: translateY(-2px);
+        }
+
+        .icon-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary-gradient);
+            color: white;
+            margin-right: 10px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 20px;
+            }
+            
+            .operation-section {
+                padding: 20px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .node {
+                min-width: 70px;
+                margin: 10px;
+            }
+            
+            .node-value {
+                width: 60px;
+                height: 60px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" role="main" aria-label="Linked List Visualizer Application">
+        <h1 class="text-center text-white mb-4"><i class="fas fa-project-diagram me-3"></i>Linked List Visualizer</h1>
+        
+        <div class="card" role="region" aria-label="Visualization Panel">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="fas fa-eye"></i> Visualization Panel</h3>
+            </div>
+            <div class="card-body">
+                <div id="messageDisplay" style="display: none;" aria-live="polite"></div>
+                <div class="linked-list-container" id="linkedList" role="img" aria-label="Linked list visualization">
+                    <div class="zoom-controls">
+                        <button class="zoom-btn" id="zoomIn" aria-label="Zoom in"><i class="fas fa-search-plus"></i></button>
+                        <button class="zoom-btn" id="zoomOut" aria-label="Zoom out"><i class="fas fa-search-minus"></i></button>
+                        <button class="zoom-btn" id="resetZoom" aria-label="Reset zoom"><i class="fas fa-sync-alt"></i></button>
+                    </div>
+                    <div class="node" id="emptyMessage">
+                        <div class="text-muted"><i class="fas fa-info-circle me-2"></i>The list is empty. Add some nodes to visualize.</div>
+                    </div>
+                </div>
+                <div class="stats" role="status">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <h5><i class="fas fa-ruler-combined me-2"></i>List Size: <span id="listSize">0</span></h5>
+                        </div>
+                        <div class="col-md-3">
+                            <h5><i class="fas fa-arrow-circle-right me-2"></i>Head: <span id="headValue">None</span></h5>
+                        </div>
+                        <div class="col-md-3">
+                            <h5><i class="fas fa-arrow-circle-left me-2"></i>Tail: <span id="tailValue">None</span></h5>
+                        </div>
+                        <div class="col-md-3">
+                            <h5><i class="fas fa-exchange-alt me-2"></i>Mode: <span id="modeValue">Singly</span></h5>
+                            <button class="btn btn-gradient w-100 mt-2" id="toggleMode" aria-label="Toggle between singly and doubly linked list mode">
+                                <i class="fas fa-exchange-alt me-2"></i>Toggle Mode
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="snapshots" role="region" aria-label="Snapshots of previous list states">
+                    <h5><i class="fas fa-camera me-2"></i>Snapshots</h5>
+                    <div id="snapshots"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" role="region" aria-label="Advanced Analytics Panel">
+            <div class="card-header" data-bs-toggle="collapse" data-bs-target="#analyticsBody">
+                <h3 class="mb-0"><i class="fas fa-chart-line"></i> Advanced Analytics</h3>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="card-body collapse show" id="analyticsBody">
+                <h5><i class="fas fa-tasks me-2"></i>Operation Counts</h5>
+                <table class="analytics-table">
+                    <tr><th><i class="fas fa-plus-circle me-2"></i>Add Operations:</th><td id="addCount">0</td></tr>
+                    <tr><th><i class="fas fa-trash me-2"></i>Delete Operations:</th><td id="deleteCount">0</td></tr>
+                    <tr><th><i class="fas fa-search me-2"></i>Search Operations:</th><td id="searchCount">0</td></tr>
+                    <tr><th><i class="fas fa-exchange-alt me-2"></i>Reverse Operations:</th><td id="reverseCount">0</td></tr>
+                    <tr><th><i class="fas fa-sync-alt me-2"></i>Cycle Detection Operations:</th><td id="cycleDetectCount">0</td></tr>
+                    <tr><th><i class="fas fa-retweet me-2"></i>Toggle Circular Operations:</th><td id="toggleCircularCount">0</td></tr>
+                    <tr><th><i class="fas fa-sort me-2"></i>Sort Operations:</th><td id="sortCount">0</td></tr>
+                    <tr><th><i class="fas fa-redo me-2"></i>Rotate Operations:</th><td id="rotateCount">0</td></tr>
+                    <tr><th><i class="fas fa-dot-circle me-2"></i>Middle Node Operations:</th><td id="middleCount">0</td></tr>
+                </table>
+                <h5 class="mt-4"><i class="fas fa-chart-pie me-2"></i>Node Statistics</h5>
+                <table class="analytics-table">
+                    <tr><th><i class="fas fa-calculator me-2"></i>Average Value:</th><td id="avgValue">N/A</td></tr>
+                    <tr><th><i class="fas fa-arrow-down me-2"></i>Minimum Value:</th><td id="minValue">N/A</td></tr>
+                    <tr><th><i class="fas fa-arrow-up me-2"></i>Maximum Value:</th><td id="maxValue">N/A</td></tr>
+                </table>
+                <h5 class="mt-4"><i class="fas fa-memory me-2"></i>Memory Usage</h5>
+                <p id="memoryUsage">0 bytes</p>
+                <h5 class="mt-4"><i class="fas fa-history me-2"></i>Last Operation</h5>
+                <p id="lastOperation">None</p>
+                <h5 class="mt-4"><i class="fas fa-clock me-2"></i>Performance Prediction</h5>
+                <table class="analytics-table">
+                    <tr><th><i class="fas fa-stopwatch me-2"></i>Next Operation Time:</th><td id="predictedTime">N/A</td></tr>
+                    <tr><th><i class="fas fa-brain me-2"></i>Complexity Analysis:</th><td id="complexity">N/A</td></tr>
+                </table>
+                <h5 class="mt-4"><i class="fas fa-chart-bar me-2"></i>Real-Time Performance Graph</h5>
+                <div class="performance-chart-container">
+                    <canvas id="performanceChart" width="400" height="200" aria-label="Real-time performance graph for linked list operations"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" role="region" aria-label="Operations Panel">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="fas fa-cogs"></i> Operations</h3>
+            </div>
+            <div class="card-body">
+                <div class="operation-section" role="group" aria-label="Add Nodes Operations">
+                    <h4><i class="fas fa-plus-circle"></i> Add Nodes</h4>
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <input type="number" class="form-control" id="nodeValue" placeholder="Enter node value" aria-label="Value to add to front" aria-describedby="add-front-desc">
+                            <p id="add-front-desc" class="sr-only">Enter a number to add to the front of the linked list</p>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-gradient w-100" id="addFront" aria-label="Add node to front of list">
+                                <i class="fas fa-plus-circle me-2"></i>Add to Front
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <input type="number" class="form-control" id="nodeValueEnd" placeholder="Enter node value" aria-label="Value to add to end" aria-describedby="add-end-desc">
+                            <p id="add-end-desc" class="sr-only">Enter a number to add to the end of the linked list</p>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-gradient w-100" id="addEnd" aria-label="Add node to end of list">
+                                <i class="fas fa-plus-circle me-2"></i>Add to End
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <input type="number" class="form-control" id="nodeValuePosition" placeholder="Enter node value" aria-label="Value to add at position" aria-describedby="add-pos-desc">
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" class="form-control" id="nodePosition" placeholder="Enter position" min="0" aria-label="Position to add value" aria-describedby="add-pos-desc">
+                            <p id="add-pos-desc" class="sr-only">Enter a number and position to add to the linked list</p>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-gradient w-100" id="addAtPosition" aria-label="Add node at specified position">
+                                <i class="fas fa-plus-circle me-2"></i>Add at Position
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="bulkAddValues" placeholder="e.g., 1,2,3,4" aria-label="Comma-separated values for bulk add" aria-describedby="bulk-add-desc">
+                            <p id="bulk-add-desc" class="sr-only">Enter comma-separated numbers to add multiple nodes to the linked list</p>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-gradient w-100" id="bulkAdd" aria-label="Add multiple nodes from array">
+                                <i class="fas fa-plus-circle me-2"></i>Bulk Add from Array
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="bulkDeleteValues" placeholder="e.g., 1,2,3" aria-label="Comma-separated values to delete" aria-describedby="bulk-delete-desc">
+                            <p id="bulk-delete-desc" class="sr-only">Enter comma-separated values to delete from the linked list</p>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-danger w-100" id="bulkDelete" aria-label="Delete multiple nodes by value">
+                                <i class="fas fa-trash me-2"></i>Bulk Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="operation-section" role="group" aria-label="Delete Nodes Operations">
+                    <h4><i class="fas fa-trash"></i> Delete Nodes</h4>
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3">
+                            <button class="btn btn-danger w-100" id="deleteFront" aria-label="Delete node from front of list">
+                                <i class="fas fa-trash me-2"></i>Delete from Front
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-danger w-100" id="deleteEnd" aria-label="Delete node from end of list">
+                                <i class="fas fa-trash me-2"></i>Delete from End
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <input type="number" class="form-control" id="deletePosition" placeholder="Enter position" min="0" aria-label="Position to delete node" aria-describedby="delete-pos-desc">
+                            <p id="delete-pos-desc" class="sr-only">Enter the position of the node to delete from the linked list</p>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-danger w-100" id="deleteAtPosition" aria-label="Delete node at specified position">
+                                <i class="fas fa-trash me-2"></i>Delete at Position
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="operation-section" role="group" aria-label="Search Operations">
+                    <h4><i class="fas fa-search"></i> Search</h4>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <input type="number" class="form-control" id="searchValue" placeholder="Enter value to search" aria-label="Value to search in list" aria-describedby="search-desc">
+                            <p id="search-desc" class="sr-only">Enter a number to search in the linked list</p>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-info text-white w-100" id="searchNode" aria-label="Search for value in list">
+                                <i class="fas fa-search me-2"></i>Search
+                            </button>
+                        </div>
+                    </div>
+                    <div id="searchMessage" style="display: none;" aria-live="polite"></div>
+                </div>
+                
+                <div class="operation-section" role="group" aria-label="Natural Language Operations">
+                    <h4><i class="fas fa-brain"></i> Natural Language Operations</h4>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <input type="text" class="form-control nlp-input" id="nlInput" placeholder="e.g., Add 5 to front" aria-label="Natural language command for list operations" aria-describedby="nl-desc">
+                            <p id="nl-desc" class="sr-only">Enter a natural language command to perform operations on the linked list</p>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-gradient w-100" id="processNL" aria-label="Execute natural language command">
+                                <i class="fas fa-brain me-2"></i>Execute
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="operation-section" role="group" aria-label="Cycle Operations">
+                    <h4><i class="fas fa-sync-alt"></i> Cycle Operations</h4>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <button class="btn btn-primary w-100" id="toggleCircular" aria-label="Toggle circular mode of list">
+                                <i class="fas fa-sync-alt me-2"></i>Toggle Circular Mode
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-primary w-100" id="detectCycle" aria-label="Detect cycle in list">
+                                <i class="fas fa-search-plus me-2"></i>Detect Cycle
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="operation-section" role="group" aria-label="List Operations">
+                    <h4><i class="fas fa-list"></i> List Operations</h4>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <button class="btn btn-gradient w-100" id="sortList" aria-label="Sort the linked list">
+                                <i class="fas fa-sort-numeric-up me-2"></i>Sort List
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" class="form-control" id="rotateK" placeholder="Positions to rotate" min="0" aria-label="Number of positions to rotate" aria-describedby="rotate-desc">
+                            <p id="rotate-desc" class="sr-only">Enter the number of positions to rotate the linked list</p>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-gradient w-100" id="rotateList" aria-label="Rotate the linked list">
+                                <i class="fas fa-undo me-2"></i>Rotate List
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <button class="btn btn-gradient w-100" id="findMiddleNode" aria-label="Find middle node of the linked list">
+                                <i class="fas fa-crosshairs me-2"></i>Find Middle Node
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="operation-section" role="group" aria-label="Test Case Operations">
+                    <h4><i class="fas fa-vial"></i> Test Cases</h4>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <button class="btn btn-gradient w-100" id="generateTestCase" aria-label="Generate test case for list">
+                                <i class="fas fa-vial me-2"></i>Generate Test Case
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4" role="group" aria-label="Miscellaneous Operations">
+                    <button class="btn btn-warning me-3" id="reverseList" aria-label="Reverse the linked list">
+                        <i class="fas fa-exchange-alt me-2"></i>Reverse List
+                    </button>
+                    <button class="btn btn-secondary" id="clearList" aria-label="Clear all nodes from the linked list">
+                        <i class="fas fa-broom me-2"></i>Clear List
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+                class ListNode {
+            constructor(value, address) {
+                this.value = value;
+                this.next = null;
+                this.prev = null;
+                this.address = address;
+            }
+        }
+
+        class LinkedList {
+            constructor() {
+                this.head = null;
+                this.tail = null;
+                this.size = 0;
+                this.nextAddress = 0x1000;
+                this.isCircular = false;
+                this.isDoublyLinked = false;
+                this.opCounts = { add: 0, delete: 0, search: 0, reverse: 0, cycle: 0, toggle: 0, sort: 0, rotate: 0, middle: 0 };
+                this.lastOperation = 'None';
+                this.performanceHistory = [];
+                this.performanceChart = null;
+            }
+
+            toggleMode() {
+                const startTime = performance.now();
+                this.isDoublyLinked = !this.isDoublyLinked;
+                document.getElementById('modeValue').textContent = this.isDoublyLinked ? 'Doubly' : 'Singly';
+                if (this.isDoublyLinked) {
+                    // Set prev pointers for doubly linked list
+                    let current = this.head;
+                    let prev = null;
+                    const visited = new Set();
+                    while (current && !visited.has(current)) {
+                        visited.add(current);
+                        current.prev = prev;
+                        prev = current;
+                        current = current.next;
+                        if (this.isCircular && current === this.head) {
+                            this.tail.prev = prev;
+                            this.head.prev = this.tail;
+                            break;
+                        }
+                    }
+                    if (!this.isCircular && this.tail) {
+                        this.tail.prev = prev;
+                    }
+                } else {
+                    // Clear prev pointers for singly linked list
+                    let current = this.head;
+                    while (current) {
+                        current.prev = null;
+                        current = current.next;
+                        if (this.isCircular && current === this.head) break;
+                    }
+                }
+                this.opCounts.toggle++;
+                this.lastOperation = `Toggled to ${this.isDoublyLinked ? 'doubly' : 'singly'} linked mode`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Toggled to ${this.isDoublyLinked ? 'doubly' : 'singly'} linked mode`);
+                this.logPerformance('toggleMode', performance.now() - startTime);
+            }
+
+            initializeChart() {
+                const ctx = document.getElementById('performanceChart').getContext('2d');
+                this.performanceChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Operation Time (ms)',
+                            data: [],
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 5,
+                            pointHoverRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Operation'
+                                },
+                                ticks: {
+                                    maxTicksLimit: 10
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Time (ms)'
+                                },
+                                beginAtZero: true
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.dataset.label}: ${context.parsed.y.toFixed(2)} ms (${context.raw.operation})`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+        
+            addToFront(value) {
+                const startTime = performance.now();
+                if (this.hasValue(value)) {
+                    showMessage('Value already exists in the list', 'error', document.getElementById('messageDisplay'));
+                    return null;
+                }
+                const newNode = new ListNode(value, this.nextAddress);
+                this.nextAddress += 8;
+                if (!this.head) {
+                    this.head = newNode;
+                    this.tail = newNode;
+                    if (this.isCircular) {
+                        this.tail.next = this.head;
+                        if (this.isDoublyLinked) this.head.prev = this.tail;
+                    }
+                } else {
+                    newNode.next = this.head;
+                    if (this.isDoublyLinked) this.head.prev = newNode;
+                    this.head = newNode;
+                    if (this.isCircular) {
+                        this.tail.next = this.head;
+                        if (this.isDoublyLinked) this.head.prev = this.tail;
+                    }
+                }
+                this.size++;
+                this.opCounts.add++;
+                this.lastOperation = `Added node ${value} at front`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Added ${value} to front`);
+                highlightNode(value);
+                this.logPerformance('addToFront', performance.now() - startTime);
+                return newNode;
+            }
+
+            addToEnd(value) {
+                const startTime = performance.now();
+                if (this.hasValue(value)) {
+                    showMessage('Value already exists in the list', 'error', document.getElementById('messageDisplay'));
+                    return null;
+                }
+                const newNode = new ListNode(value, this.nextAddress);
+                this.nextAddress += 8;
+                if (!this.head) {
+                    this.head = newNode;
+                    this.tail = newNode;
+                    if (this.isCircular) {
+                        this.tail.next = this.head;
+                        if (this.isDoublyLinked) this.head.prev = this.tail;
+                    }
+                } else {
+                    this.tail.next = newNode;
+                    if (this.isDoublyLinked) newNode.prev = this.tail;
+                    this.tail = newNode;
+                    if (this.isCircular) {
+                        this.tail.next = this.head;
+                        if (this.isDoublyLinked) this.head.prev = this.tail;
+                    }
+                }
+                this.size++;
+                this.opCounts.add++;
+                this.lastOperation = `Added node ${value} at end`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Added ${value} to end`);
+                highlightNode(value);
+                this.logPerformance('addToEnd', performance.now() - startTime);
+                return newNode;
+            }
+
+            addAtPosition(value, position) {
+                const startTime = performance.now();
+                if (position < 0 || position > this.size) {
+                    showMessage('Invalid position. Must be between 0 and ' + this.size, 'error', document.getElementById('messageDisplay'));
+                    return null;
+                }
+                if (this.hasValue(value)) {
+                    showMessage('Value already exists in the list', 'error', document.getElementById('messageDisplay'));
+                    return null;
+                }
+                if (position === 0) return this.addToFront(value);
+                if (position === this.size) return this.addToEnd(value);
+                const newNode = new ListNode(value, this.nextAddress);
+                this.nextAddress += 8;
+                let current = this.head;
+                for (let i = 0; i < position - 1; i++) {
+                    current = current.next;
+                }
+                newNode.next = current.next;
+                if (this.isDoublyLinked && current.next) current.next.prev = newNode;
+                current.next = newNode;
+                if (this.isDoublyLinked) newNode.prev = current;
+                if (position === this.size - 1) this.tail = newNode;
+                this.size++;
+                this.opCounts.add++;
+                this.lastOperation = `Added node ${value} at position ${position}`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Added ${value} at position ${position}`);
+                highlightNode(value);
+                this.logPerformance('addAtPosition', performance.now() - startTime);
+                return newNode;
+            }
+        
+            bulkAdd(values) {
+                const startTime = performance.now();
+                const validValues = values.map(val => parseInt(val.trim())).filter(val => !isNaN(val) && !this.hasValue(val));
+                if (validValues.length === 0) {
+                    showMessage('No valid or unique numbers provided', 'error', document.getElementById('messageDisplay'));
+                    return;
+                }
+                validValues.forEach(value => {
+                    this.addToEnd(value);
+                });
+                this.lastOperation = `Bulk added ${validValues.length} nodes`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Bulk added ${validValues.length} nodes`);
+                this.logPerformance('bulkAdd', performance.now() - startTime);
+            }
+
+            bulkDelete(values) {
+                const startTime = performance.now();
+                const validValues = values.map(val => parseInt(val.trim())).filter(val => !isNaN(val));
+                if (validValues.length === 0) {
+                    showMessage('No valid numbers provided', 'error', document.getElementById('messageDisplay'));
+                    return;
+                }
+                let deletedCount = 0;
+                validValues.forEach(value => {
+                    let current = this.head;
+                    let prev = null;
+                    while (current) {
+                        if (current.value === value) {
+                            if (prev) {
+                                prev.next = current.next;
+                                if (current === this.tail) this.tail = prev;
+                            } else {
+                                this.head = current.next;
+                                if (current === this.tail) this.tail = null;
+                            }
+                            this.size--;
+                            deletedCount++;
+                            break;
+                        }
+                        prev = current;
+                        current = current.next;
+                        if (this.isCircular && current === this.head) break;
+                    }
+                });
+                if (deletedCount > 0) {
+                    if (this.isCircular && this.tail) this.tail.next = this.head;
+                    this.opCounts.delete++;
+                    this.lastOperation = `Bulk deleted ${deletedCount} nodes`;
+                    renderList();
+                    updateStats();
+                    updateAnalytics();
+                    snapshotManager.capture(`Bulk deleted ${deletedCount} nodes`);
+                    this.logPerformance('bulkDelete', performance.now() - startTime);
+                } else {
+                    showMessage('No matching values found to delete', 'error', document.getElementById('messageDisplay'));
+                }
+            }
+
+            deleteFromFront() {
+                const startTime = performance.now();
+                if (!this.head) {
+                    showMessage('List is empty, cannot delete from front', 'error', document.getElementById('messageDisplay'));
+                    return null;
+                }
+                const deletedNode = this.head;
+                this.head = this.head.next;
+                if (!this.head) {
+                    this.tail = null;
+                } else if (this.isCircular) {
+                    this.tail.next = this.head;
+                }
+                this.size--;
+                this.opCounts.delete++;
+                this.lastOperation = `Deleted node ${deletedNode.value} from front`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Deleted ${deletedNode.value} from front`);
+                this.logPerformance('deleteFromFront', performance.now() - startTime);
+                return deletedNode;
+            }
+
+            deleteFromEnd() {
+                const startTime = performance.now();
+                if (!this.head) {
+                    showMessage('List is empty, cannot delete from end', 'error', document.getElementById('messageDisplay'));
+                    return null;
+                }
+                let deletedNode;
+                if (this.head === this.tail) {
+                    deletedNode = this.head;
+                    this.head = null;
+                    this.tail = null;
+                } else {
+                    let current = this.head;
+                    while (current.next !== this.tail) {
+                        current = current.next;
+                    }
+                    deletedNode = this.tail;
+                    current.next = this.isCircular ? this.head : null;
+                    this.tail = current;
+                }
+                this.size--;
+                this.opCounts.delete++;
+                this.lastOperation = `Deleted node ${deletedNode.value} from end`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Deleted ${deletedNode.value} from end`);
+                this.logPerformance('deleteFromEnd', performance.now() - startTime);
+                return deletedNode;
+            }
+
+            deleteAtPosition(position) {
+                const startTime = performance.now();
+                if (!this.head) {
+                    showMessage('List is empty, cannot delete at position', 'error', document.getElementById('messageDisplay'));
+                    return null;
+                }
+                if (position < 0 || position >= this.size) {
+                    showMessage('Invalid position. Must be between 0 and ' + (this.size - 1), 'error', document.getElementById('messageDisplay'));
+                    return null;
+                }
+                if (position === 0) return this.deleteFromFront();
+                if (position === this.size - 1) return this.deleteFromEnd();
+                let current = this.head;
+                for (let i = 0; i < position - 1; i++) {
+                    current = current.next;
+                }
+                const deletedNode = current.next;
+                current.next = deletedNode.next;
+                if (position === this.size - 1) this.tail = current;
+                this.size--;
+                this.opCounts.delete++;
+                this.lastOperation = `Deleted node ${deletedNode.value} at position ${position}`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Deleted ${deletedNode.value} at position ${position}`);
+                this.logPerformance('deleteAtPosition', performance.now() - startTime);
+                return deletedNode;
+            }
+
+            async search(value) {
+                const startTime = performance.now();
+                if (!this.head) {
+                    showMessage('List is empty, cannot search', 'error', document.getElementById('messageDisplay'));
+                    return { index: -1, node: null };
+                }
+                let current = this.head;
+                let index = 0;
+                const visited = new Set();
+                
+                while (current && !visited.has(current)) {
+                    visited.add(current);
+                    const node = document.querySelector(`.node-value[data-value="${current.value}"]`);
+                    if (node) {
+                        node.classList.add('traverse');
+                        await new Promise(resolve => setTimeout(resolve, 500));
+                        node.classList.remove('traverse');
+                    }
+                    if (current.value === value) {
+                        this.opCounts.search++;
+                        this.lastOperation = `Searched for node ${value} (found at position ${index})`;
+                        renderList();
+                        updateStats();
+                        updateAnalytics();
+                        snapshotManager.capture(`Found ${value} at position ${index}`);
+                        this.logPerformance('search', performance.now() - startTime);
+                        return { index, node: current };
+                    }
+                    current = current.next;
+                    index++;
+                    if (this.isCircular && current === this.head) break;
+                }
+                
+                this.opCounts.search++;
+                this.lastOperation = `Searched for node ${value} (not found)`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Searched for ${value}, not found`);
+                this.logPerformance('search', performance.now() - startTime);
+                return { index: -1, node: null };
+            }
+
+            sortList() {
+                const startTime = performance.now();
+                if (this.size <= 1) {
+                    showMessage('List is too small to sort', 'error', document.getElementById('messageDisplay'));
+                    return;
+                }
+                this.head = this.mergeSort(this.head);
+                let current = this.head;
+                while (current && current.next) {
+                    current = current.next;
+                }
+                this.tail = current;
+                if (this.isCircular) this.tail.next = this.head;
+                this.opCounts.sort++;
+                this.lastOperation = 'Sorted the list';
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture('Sorted list');
+                highlightAllNodes();
+                this.logPerformance('sortList', performance.now() - startTime);
+            }
+
+            mergeSort(head) {
+                if (!head || !head.next) return head;
+                let slow = head, fast = head.next;
+                while (fast && fast.next) {
+                    slow = slow.next;
+                    fast = fast.next.next;
+                }
+                let secondHalf = slow.next;
+                slow.next = null;
+                let left = this.mergeSort(head);
+                let right = this.mergeSort(secondHalf);
+                return this.merge(left, right);
+            }
+
+            merge(left, right) {
+                let dummy = new ListNode(0, 0);
+                let current = dummy;
+                while (left && right) {
+                    if (left.value <= right.value) {
+                        current.next = left;
+                        left = left.next;
+                    } else {
+                        current.next = right;
+                        right = right.next;
+                    }
+                    current = current.next;
+                }
+                current.next = left || right;
+                return dummy.next;
+            }
+
+            rotateList(k) {
+                const startTime = performance.now();
+                if (!this.head || !this.head.next || k <= 0) {
+                    showMessage('List is empty, too small, or invalid rotation value', 'error', document.getElementById('messageDisplay'));
+                    return;
+                }
+                k = k % this.size;
+                if (k === 0) return;
+                let current = this.head;
+                for (let i = 0; i < this.size - k - 1; i++) {
+                    current = current.next;
+                }
+                this.tail.next = this.head;
+                this.head = current.next;
+                this.tail = current;
+                current.next = null;
+                if (this.isCircular) this.tail.next = this.head;
+                this.opCounts.rotate++;
+                this.lastOperation = `Rotated list by ${k} positions`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Rotated list by ${k} positions`);
+                highlightAllNodes();
+                this.logPerformance('rotateList', performance.now() - startTime);
+            }
+
+            async findMiddleNode() {
+                const startTime = performance.now();
+                if (!this.head) {
+                    showMessage('List is empty, cannot find middle node', 'error', document.getElementById('messageDisplay'));
+                    return;
+                }
+                let slow = this.head, fast = this.head;
+                let index = 0, middleIndex = 0;
+                while (fast && fast.next) {
+                    const slowNode = document.querySelector(`.node-value[data-value="${slow.value}"]`);
+                    if (slowNode) {
+                        slowNode.parentNode.querySelectorAll('.slow-pointer').forEach(el => el.remove());
+                        const slowMarker = document.createElement('div');
+                        slowMarker.className = 'slow-pointer';
+                        slowNode.parentNode.appendChild(slowMarker);
+                    }
+                    const fastNode = document.querySelector(`.node-value[data-value="${fast.value}"]`);
+                    if (fastNode) {
+                        fastNode.parentNode.querySelectorAll('.fast-pointer').forEach(el => el.remove());
+                        const fastMarker = document.createElement('div');
+                        fastMarker.className = 'fast-pointer';
+                        fastNode.parentNode.appendChild(fastMarker);
+                    }
+                    slow = slow.next;
+                    fast = fast.next.next;
+                    index++;
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+                middleIndex = fast ? index : index - 1;
+                const middleNode = slow;
+                showMessage(`Middle node: Value ${middleNode.value} at index ${middleIndex}`, 'success', document.getElementById('messageDisplay'));
+                document.querySelectorAll('.slow-pointer, .fast-pointer').forEach(el => el.remove());
+                this.opCounts.middle++;
+                this.lastOperation = `Found middle node ${middleNode.value} at index ${middleIndex}`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Found middle node ${middleNode.value} at index ${middleIndex}`);
+                highlightNode(middleNode.value);
+                this.logPerformance('findMiddleNode', performance.now() - startTime);
+            }
+
+            reverse() {
+                const startTime = performance.now();
+                if (!this.head) {
+                    showMessage('List is empty, cannot reverse', 'error', document.getElementById('messageDisplay'));
+                    return;
+                }
+                let prev = null;
+                let current = this.head;
+                let next = null;
+                let newTail = this.head;
+                
+                while (current && (!this.isCircular || current !== this.head || prev === null)) {
+                    next = current.next;
+                    current.next = prev;
+                    prev = current;
+                    current = next;
+                }
+                
+                this.tail = newTail;
+                this.head = prev;
+                if (this.isCircular && this.head) {
+                    this.tail.next = this.head;
+                }
+                this.opCounts.reverse++;
+                this.lastOperation = 'Reversed the list';
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture('Reversed list');
+                highlightAllNodes();
+                this.logPerformance('reverse', performance.now() - startTime);
+            }
+
+            clear() {
+                const startTime = performance.now();
+                this.head = null;
+                this.tail = null;
+                this.size = 0;
+                this.nextAddress = 0x1000;
+                this.isCircular = false;
+                this.opCounts = { add: 0, delete: 0, search: 0, reverse: 0, cycle: 0, toggle: 0, sort: 0, rotate: 0, middle: 0 };
+                this.lastOperation = 'Cleared the list';
+                this.performanceHistory = [];
+                this.renderPerformanceChart();
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture('Cleared list');
+                this.logPerformance('clear', performance.now() - startTime);
+            }
+
+            toggleCircularMode() {
+                const startTime = performance.now();
+                if (!this.head) {
+                    showMessage('List is empty, cannot toggle circular mode', 'error', document.getElementById('messageDisplay'));
+                    return;
+                }
+                this.isCircular = !this.isCircular;
+                if (this.isCircular) {
+                    this.tail.next = this.head;
+                } else {
+                    this.tail.next = null;
+                }
+                this.opCounts.toggle++;
+                this.lastOperation = `Toggled to ${this.isCircular ? 'circular' : 'singly'} mode`;
+                renderList();
+                updateStats();
+                updateAnalytics();
+                snapshotManager.capture(`Toggled to ${this.isCircular ? 'circular' : 'singly'} mode`);
+                this.logPerformance('toggleCircular', performance.now() - startTime);
+            }
+
+            async detectCycle() {
+                const startTime = performance.now();
+                if (!this.head || !this.head.next) {
+                    showMessage('List is empty or too small to have a cycle', 'error', document.getElementById('messageDisplay'));
+                    snapshotManager.capture('No cycle detected');
+                    this.logPerformance('detectCycle', performance.now() - startTime);
+                    return { hasCycle: false, meetingNode: null };
+                }
+                let slow = this.head;
+                let fast = this.head;
+                let meetingNode = null;
+                
+                while (fast && fast.next) {
+                    const slowNode = document.querySelector(`.node-value[data-value="${slow.value}"]`);
+                    if (slowNode) {
+                        slowNode.parentNode.querySelectorAll('.slow-pointer').forEach(el => el.remove());
+                        const slowMarker = document.createElement('div');
+                        slowMarker.className = 'slow-pointer';
+                        slowNode.parentNode.appendChild(slowMarker);
+                    }
+                    
+                    const fastNode = document.querySelector(`.node-value[data-value="${fast.value}"]`);
+                    if (fastNode) {
+                        fastNode.parentNode.querySelectorAll('.fast-pointer').forEach(el => el.remove());
+                        const fastMarker = document.createElement('div');
+                        fastMarker.className = 'fast-pointer';
+                        fastNode.parentNode.appendChild(fastMarker);
+                    }
+                    
+                    slow = slow.next;
+                    fast = fast.next.next;
+                    
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    
+                    if (slow === fast) {
+                        meetingNode = slow;
+                        const meetingNodeEl = document.querySelector(`.node-value[data-value="${meetingNode.value}"]`);
+                        if (meetingNodeEl) {
+                            meetingNodeEl.classList.add('meeting-point');
+                        }
+                        this.opCounts.cycle++;
+                        this.lastOperation = `Detected cycle at node ${meetingNode.value}`;
+                        snapshotManager.capture(`Cycle detected at ${meetingNode.value}`);
+                        document.querySelectorAll('.slow-pointer, .fast-pointer').forEach(el => el.remove());
+                        setTimeout(() => {
+                            if (meetingNodeEl) meetingNodeEl.classList.remove('meeting-point');
+                        }, 3000);
+                        updateAnalytics();
+                        this.logPerformance('detectCycle', performance.now() - startTime);
+                        return { hasCycle: true, meetingNode };
+                    }
+                }
+                
+                document.querySelectorAll('.slow-pointer, .fast-pointer').forEach(el => el.remove());
+                this.opCounts.cycle++;
+                this.lastOperation = 'Detected no cycle';
+                snapshotManager.capture('No cycle detected');
+                updateAnalytics();
+                this.logPerformance('detectCycle', performance.now() - startTime);
+                return { hasCycle: false, meetingNode: null };
+            }
+
+            hasValue(value) {
+                let current = this.head;
+                const visited = new Set();
+                while (current && !visited.has(current)) {
+                    visited.add(current);
+                    if (current.value === value) return true;
+                    current = current.next;
+                    if (this.isCircular && current === this.head) break;
+                }
+                return false;
+            }
+
+            getAverageValue() {
+                if (!this.head) return null;
+                let sum = 0;
+                let count = 0;
+                let current = this.head;
+                const visited = new Set();
+                while (current && !visited.has(current)) {
+                    visited.add(current);
+                    sum += current.value;
+                    count++;
+                    current = current.next;
+                    if (this.isCircular && current === this.head) break;
+                }
+                return (sum / count).toFixed(2);
+            }
+
+            getMinValue() {
+                if (!this.head) return null;
+                let min = this.head.value;
+                let current = this.head.next;
+                const visited = new Set();
+                visited.add(this.head);
+                while (current && !visited.has(current)) {
+                    visited.add(current);
+                    min = Math.min(min, current.value);
+                    current = current.next;
+                    if (this.isCircular && current === this.head) break;
+                }
+                return min;
+            }
+
+            getMaxValue() {
+                if (!this.head) return null;
+                let max = this.head.value;
+                let current = this.head.next;
+                const visited = new Set();
+                visited.add(this.head);
+                while (current && !visited.has(current)) {
+                    visited.add(current);
+                    max = Math.max(max, current.value);
+                    current = current.next;
+                    if (this.isCircular && current === this.head) break;
+                }
+                return max;
+            }
+
+            getMemoryUsage() {
+                return this.size * 8;
+            }
+
+            toArray() {
+                let arr = [];
+                let current = this.head;
+                const visited = new Set();
+                while (current && !visited.has(current)) {
+                    visited.add(current);
+                    arr.push(current.value);
+                    current = current.next;
+                    if (this.isCircular && current === this.head) break;
+                }
+                return arr;
+            }
+
+            logPerformance(operation, time) {
+                this.performanceHistory.push({ operation, time });
+                if (this.performanceHistory.length > 10) this.performanceHistory.shift();
+                this.renderPerformanceChart();
+            }
+
+            renderPerformanceChart() {
+                if (!this.performanceChart) {
+                    this.initializeChart();
+                }
+                const labels = this.performanceHistory.map((op, i) => `${op.operation} (${i + 1})`);
+                const times = this.performanceHistory.map(op => op.time);
+                this.performanceChart.data.labels = labels;
+                this.performanceChart.data.datasets[0].data = times.map(t => t.toFixed(2));
+                this.performanceChart.update();
+            }
+
+            predictPerformance() {
+                if (this.performanceHistory.length < 2) {
+                    document.getElementById('predictedTime').textContent = 'N/A';
+                    document.getElementById('complexity').textContent = 'N/A';
+                    return;
+                }
+                const recentOps = this.performanceHistory.slice(-10);
+                const avgTime = recentOps.reduce((sum, op) => sum + op.time, 0) / recentOps.length;
+                document.getElementById('predictedTime').textContent = `${(avgTime).toFixed(2)} ms`;
+                let complexity = 'O(1)';
+                if (recentOps.some(op => op.operation.includes('End') || op.operation.includes('Position') || op.operation.includes('rotate'))) {
+                    complexity = 'O(n)';
+                } else if (recentOps.some(op => op.operation.includes('sort'))) {
+                    complexity = 'O(n log n)';
+                }
+                document.getElementById('complexity').textContent = complexity;
+            }
+
+            processNaturalLanguage(input) {
+                const startTime = performance.now();
+                const lowerInput = input.toLowerCase().trim();
+                if (lowerInput.startsWith('add')) {
+                    const match = lowerInput.match(/add\s+(\d+)\s+to\s+(front|end|position\s+(\d+))/);
+                    if (match) {
+                        const value = parseInt(match[1]);
+                        if (match[2] === 'front') {
+                            this.addToFront(value);
+                        } else if (match[2] === 'end') {
+                            this.addToEnd(value);
+                        } else if (match[2].startsWith('position')) {
+                            const pos = parseInt(match[3]);
+                            this.addAtPosition(value, pos);
+                        }
+                    } else if (lowerInput.match(/add\s+(.+)$/)) {
+                        const values = lowerInput.match(/add\s+(.+)$/)[1].split(',').map(val => val.trim());
+                        this.bulkAdd(values);
+                    } else {
+                        showMessage('Invalid add command. Try: "add 5 to front" or "add 1,2,3"', 'error', document.getElementById('messageDisplay'));
+                    }
+                } else if (lowerInput.startsWith('delete')) {
+                    const match = lowerInput.match(/delete\s+(from\s+(front|end)|at\s+position\s+(\d+)|values\s+(.+))/);
+                    if (match) {
+                        if (match[2] === 'front') {
+                            this.deleteFromFront();
+                        } else if (match[2] === 'end') {
+                            this.deleteFromEnd();
+                        } else if (match[3]) {
+                            const pos = parseInt(match[3]);
+                            this.deleteAtPosition(pos);
+                        } else if (match[4]) {
+                            const values = match[4].split(',').map(val => val.trim());
+                            this.bulkDelete(values);
+                        }
+                    } else {
+                        showMessage('Invalid delete command. Try: "delete from front" or "delete values 1,2,3"', 'error', document.getElementById('messageDisplay'));
+                    }
+                } else if (lowerInput.startsWith('search')) {
+                    const match = lowerInput.match(/search\s+(\d+)/);
+                    if (match) {
+                        const value = parseInt(match[1]);
+                        this.search(value).then(({ index }) => {
+                            if (index >= 0) {
+                                showMessage(`Node found at position ${index}`, 'success', document.getElementById('messageDisplay'));
+                                highlightNode(value);
+                            } else {
+                                showMessage(`Node with ${value} not found`, 'error', document.getElementById('searchMessage'));
+                            }
+                        });
+                    } else {
+                        showMessage('Invalid search command. Try: "search 5"', 'error', document.getElementById('messageDisplay'));
+                    }
+                } else if (lowerInput === 'reverse') {
+                    this.reverse();
+                } else if (lowerInput === 'clear') {
+                    this.clear();
+                } else if (lowerInput === 'toggle circular') {
+                    this.toggleCircularMode();
+                } else if (lowerInput === 'detect cycle') {
+                    this.detectCycle().then(({ hasCycle, meetingNode }) => {
+                        if (hasCycle) {
+                            showMessage(`Cycle detected at node ${meetingNode.value}`, 'success', document.getElementById('messageDisplay'));
+                        } else {
+                            showMessage('No cycle detected', 'error', document.getElementById('messageDisplay'));
+                        }
+                    });
+                } else if (lowerInput === 'sort') {
+                    this.sortList();
+                } else if (lowerInput.match(/rotate\s+(\d+)/)) {
+                    const k = parseInt(lowerInput.match(/rotate\s+(\d+)/)[1]);
+                    this.rotateList(k);
+                } else if (lowerInput === 'find middle') {
+                    this.findMiddleNode();
+                } else {
+                    showMessage('Invalid command. Try: "add 5 to front", "delete values 1,2,3", "sort", etc.', 'error', document.getElementById('messageDisplay'));
+                }
+                updateAnalytics();
+                renderList();
+                this.logPerformance('processNaturalLanguage', performance.now() - startTime);
+            }
+
+            generateTestCase() {
+                const startTime = performance.now();
+                const testCases = [
+                    () => {
+                        const count = Math.floor(Math.random() * 5) + 5;
+                        for (let i = 0; i < count; i++) {
+                            let value;
+                            do {
+                                value = Math.floor(Math.random() * 100);
+                            } while (this.hasValue(value));
+                            this.addToEnd(value);
+                        }
+                        return `Added ${count} random nodes to end`;
+                    },
+                    () => {
+                        this.clear();
+                        for (let i = 0; i < 5; i++) {
+                            this.addToFront(i + 1);
+                        }
+                        return 'Added 5 sequential nodes to front';
+                    },
+                    () => {
+                        if (this.size > 0) {
+                            this.deleteFromFront();
+                            this.deleteFromEnd();
+                            return 'Deleted one node from front and end';
+                        }
+                        return 'List empty, no deletion performed';
+                    },
+                    () => {
+                        if (this.size > 2) {
+                            const pos = Math.floor(Math.random() * (this.size - 1)) + 1;
+                            let value;
+                            do {
+                                value = Math.floor(Math.random() * 100);
+                            } while (this.hasValue(value));
+                            this.addAtPosition(value, pos);
+                            return `Added random node at position ${pos}`;
+                        }
+                        return 'List too small, no insertion performed';
+                    },
+                    () => {
+                        this.toggleCircularMode();
+                        return `Toggled circular mode to ${this.isCircular ? 'circular' : 'singly'}`;
+                    },
+                    () => {
+                        if (this.size > 1) {
+                            this.sortList();
+                            return 'Sorted the list';
+                        }
+                        return 'List too small, no sorting performed';
+                    },
+                    () => {
+                        if (this.size > 1) {
+                            const k = Math.floor(Math.random() * this.size) + 1;
+                            this.rotateList(k);
+                            return `Rotated list by ${k} positions`;
+                        }
+                        return 'List too small, no rotation performed';
+                    },
+                    () => {
+                        if (this.size > 0) {
+                            this.findMiddleNode();
+                            return 'Found middle node';
+                        }
+                        return 'List empty, no middle node found';
+                    }
+                ];
+                const test = testCases[Math.floor(Math.random() * testCases.length)];
+                const result = test();
+                updateAnalytics();
+                renderList();
+                showMessage(`Test case executed: ${result}`, 'success', document.getElementById('messageDisplay'));
+                this.logPerformance('generateTestCase', performance.now() - startTime);
+            }
+        }
+
+        class SnapshotManager {
+            constructor(container) {
+                this.container = container;
+                this.snapshots = [];
+            }
+
+            capture(description) {
+                const snapshot = {
+                    description,
+                    list: linkedList.toArray(),
+                    timestamp: new Date().toLocaleTimeString()
+                };
+                this.snapshots.push(snapshot);
+                this.render();
+            }
+
+            render() {
+                this.container.innerHTML = '';
+                this.snapshots.forEach((snapshot, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'snapshot';
+                    div.innerHTML = `
+                        <strong>${snapshot.timestamp}</strong>: ${snapshot.description}<br>
+                        List: [${snapshot.list.join(' -> ')}]
+                    `;
+                    this.container.prepend(div);
+                });
+            }
+        }
+
+        const linkedList = new LinkedList();
+        const linkedListContainer = document.getElementById('linkedList');
+        const listSizeElement = document.getElementById('listSize');
+        const headValueElement = document.getElementById('headValue');
+        const tailValueElement = document.getElementById('tailValue');
+        const modeValueElement = document.getElementById('modeValue');
+        const emptyMessage = document.getElementById('emptyMessage');
+        const messageDisplay = document.getElementById('messageDisplay');
+        const searchMessage = document.getElementById('searchMessage');
+        const addCountElement = document.getElementById('addCount');
+        const deleteCountElement = document.getElementById('deleteCount');
+        const searchCountElement = document.getElementById('searchCount');
+        const reverseCountElement = document.getElementById('reverseCount');
+        const cycleDetectCountElement = document.getElementById('cycleDetectCount');
+        const toggleCircularCountElement = document.getElementById('toggleCircularCount');
+        const sortCountElement = document.getElementById('sortCount');
+        const rotateCountElement = document.getElementById('rotateCount');
+        const middleCountElement = document.getElementById('middleCount');
+        const avgValueElement = document.getElementById('avgValue');
+        const minValueElement = document.getElementById('minValue');
+        const maxValueElement = document.getElementById('maxValue');
+        const memoryUsageElement = document.getElementById('memoryUsage');
+        const lastOperationElement = document.getElementById('lastOperation');
+        const snapshotManager = new SnapshotManager(document.getElementById('snapshots'));
+          let zoomLevel = 1;
+        let panX = 0;
+        let panY = 0;
+        let isDragging = false;
+        let startX, startY;
+
+        function updateTransform() {
+            linkedListContainer.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+        }
+           document.getElementById('toggleMode').addEventListener('click', () => {
+            linkedList.toggleMode();
+        });
+        document.getElementById('zoomIn').addEventListener('click', () => {
+            zoomLevel = Math.min(zoomLevel + 0.1, 2);
+            updateTransform();
+        });
+
+        document.getElementById('zoomOut').addEventListener('click', () => {
+            zoomLevel = Math.max(zoomLevel - 0.1, 0.5);
+            updateTransform();
+        });
+
+        document.getElementById('resetZoom').addEventListener('click', () => {
+            zoomLevel = 1;
+            panX = 0;
+            panY = 0;
+            updateTransform();
+        });
+
+        linkedListContainer.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX - panX;
+            startY = e.clientY - panY;
+            linkedListContainer.style.cursor = 'grabbing';
+        });
+
+        linkedListContainer.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                panX = e.clientX - startX;
+                panY = e.clientY - startY;
+                updateTransform();
+            }
+        });
+
+        linkedListContainer.addEventListener('mouseup', () => {
+            isDragging = false;
+            linkedListContainer.style.cursor = 'grab';
+        });
+
+        linkedListContainer.addEventListener('mouseleave', () => {
+            isDragging = false;
+            linkedListContainer.style.cursor = 'grab';
+        });
+
+        linkedListContainer.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.1 : 0.1;
+            zoomLevel = Math.max(0.5, Math.min(2, zoomLevel + delta));
+            updateTransform();
+        });
+
+        function animateArrow(node) {
+            const nodeElement = document.querySelector(`.node-value[data-value="${node.value}"]`);
+            if (nodeElement) {
+                const arrow = nodeElement.parentNode.querySelector('.arrow');
+                if (arrow) {
+                    arrow.classList.add('active');
+                    setTimeout(() => {
+                        arrow.classList.remove('active');
+                    }, 1000);
+                }
+            }
+        }
+
+  function updateStats() {
+            listSizeElement.textContent = linkedList.size;
+            headValueElement.textContent = linkedList.head ? linkedList.head.value : 'None';
+            tailValueElement.textContent = linkedList.tail ? linkedList.tail.value : 'None';
+            modeValueElement.textContent = linkedList.isDoublyLinked ? 'Doubly' : linkedList.isCircular ? 'Circular' : 'Singly';
+        }
+
+        function updateAnalytics() {
+            addCountElement.textContent = linkedList.opCounts.add;
+            deleteCountElement.textContent = linkedList.opCounts.delete;
+            searchCountElement.textContent = linkedList.opCounts.search;
+            reverseCountElement.textContent = linkedList.opCounts.reverse;
+            cycleDetectCountElement.textContent = linkedList.opCounts.cycle;
+            toggleCircularCountElement.textContent = linkedList.opCounts.toggle;
+            sortCountElement.textContent = linkedList.opCounts.sort;
+            rotateCountElement.textContent = linkedList.opCounts.rotate;
+            middleCountElement.textContent = linkedList.opCounts.middle;
+            avgValueElement.textContent = linkedList.getAverageValue() || 'N/A';
+            minValueElement.textContent = linkedList.getMinValue() || 'N/A';
+            maxValueElement.textContent = linkedList.getMaxValue() || 'N/A';
+            memoryUsageElement.textContent = `${linkedList.getMemoryUsage()} bytes`;
+            lastOperationElement.textContent = linkedList.lastOperation;
+            linkedList.predictPerformance();
+        }
+
+   function renderList() {
+            linkedListContainer.innerHTML = '';
+            
+            if (linkedList.size === 0) {
+                linkedListContainer.appendChild(emptyMessage);
+                return;
+            }
+            
+            let current = linkedList.head;
+            const visited = new Set();
+            let index = 0;
+            
+            while (current && !visited.has(current)) {
+                visited.add(current);
+                const nodeElement = document.createElement('div');
+                nodeElement.className = 'node';
+                
+                const valueElement = document.createElement('div');
+                valueElement.className = 'node-value';
+                valueElement.textContent = current.value;
+                valueElement.setAttribute('data-value', current.value);
+                
+                const addressElement = document.createElement('div');
+                addressElement.className = 'node-address';
+                addressElement.textContent = `0x${current.address.toString(16).padStart(4, '0')}`;
+                
+                nodeElement.appendChild(valueElement);
+                nodeElement.appendChild(addressElement);
+                
+                if (current.next && (!linkedList.isCircular || current !== linkedList.tail)) {
+                    const arrowContainer = document.createElement('div');
+                    arrowContainer.className = 'arrow-container';
+                    const arrow = document.createElement('div');
+                    arrow.className = 'arrow';
+                    arrowContainer.appendChild(arrow);
+                    nodeElement.appendChild(arrowContainer);
+                } else if (!linkedList.isCircular) {
+                    const nullPointer = document.createElement('div');
+                    nullPointer.className = 'null-pointer';
+                    nullPointer.textContent = 'NULL';
+                    nodeElement.appendChild(nullPointer);
+                }
+                
+                if (linkedList.isDoublyLinked && current.prev) {
+                    const backArrowContainer = document.createElement('div');
+                    backArrowContainer.className = 'back-arrow-container';
+                    const backArrow = document.createElement('div');
+                    backArrow.className = 'back-arrow';
+                    backArrowContainer.appendChild(backArrow);
+                    nodeElement.appendChild(backArrowContainer);
+                }
+                
+                if (linkedList.isCircular && current === linkedList.tail) {
+                    const circularArrow = document.createElement('div');
+                    circularArrow.className = 'circular-arrow';
+                    nodeElement.appendChild(circularArrow);
+                }
+                
+                linkedListContainer.appendChild(nodeElement);
+                current = current.next;
+                index++;
+                if (linkedList.isCircular && current === linkedList.head) break;
+            }
+        }
+        function highlightNode(value) {
+            const node = document.querySelector(`.node-value[data-value="${value}"]`);
+            if (node) {
+                node.classList.add('highlight');
+                const arrow = document.createElement('div');
+                arrow.className = 'found-arrow';
+                node.parentNode.appendChild(arrow);
+                node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => {
+                    node.classList.remove('highlight');
+                    arrow.remove();
+                }, 2000);
+            }
+        }
+
+        function highlightAllNodes() {
+            const nodes = document.querySelectorAll('.node-value');
+            nodes.forEach(node => {
+                node.classList.add('highlight');
+                setTimeout(() => {
+                    node.classList.remove('highlight');
+                }, 1000);
+            });
+        }
+
+        function showMessage(message, type, target) {
+            target.textContent = message;
+            target.className = type === 'success' ? 'found-message' : 'error-message';
+            target.style.display = 'block';
+            setTimeout(() => {
+                target.style.display = 'none';
+            }, 5000);
+        }
+
+        document.getElementById('addFront').addEventListener('click', () => {
+            const value = parseInt(document.getElementById('nodeValue').value);
+            if (isNaN(value)) {
+                showMessage('Please enter a valid number', 'error', messageDisplay);
+                return;
+            }
+            const result = linkedList.addToFront(value);
+            if (result) {
+                document.getElementById('nodeValue').value = '';
+            }
+        });
+
+        document.getElementById('addEnd').addEventListener('click', () => {
+            const value = parseInt(document.getElementById('nodeValueEnd').value);
+            if (isNaN(value)) {
+                showMessage('Please enter a valid number', 'error', messageDisplay);
+                return;
+            }
+            const result = linkedList.addToEnd(value);
+            if (result) {
+                document.getElementById('nodeValueEnd').value = '';
+            }
+        });
+
+        document.getElementById('addAtPosition').addEventListener('click', () => {
+            const value = parseInt(document.getElementById('nodeValuePosition').value);
+            const position = parseInt(document.getElementById('nodePosition').value);
+            if (isNaN(value) || isNaN(position)) {
+                showMessage('Please enter valid numbers for value and position', 'error', messageDisplay);
+                return;
+            }
+            const result = linkedList.addAtPosition(value, position);
+            if (result) {
+                document.getElementById('nodeValuePosition').value = '';
+                document.getElementById('nodePosition').value = '';
+            }
+        });
+
+        document.getElementById('bulkAdd').addEventListener('click', () => {
+            const input = document.getElementById('bulkAddValues').value;
+            const values = input.split(',').map(val => val.trim());
+            linkedList.bulkAdd(values);
+            document.getElementById('bulkAddValues').value = '';
+        });
+
+        document.getElementById('bulkDelete').addEventListener('click', () => {
+            const input = document.getElementById('bulkDeleteValues').value;
+            const values = input.split(',').map(val => val.trim());
+            linkedList.bulkDelete(values);
+            document.getElementById('bulkDeleteValues').value = '';
+        });
+
+        document.getElementById('deleteFront').addEventListener('click', () => {
+            linkedList.deleteFromFront();
+        });
+
+        document.getElementById('deleteEnd').addEventListener('click', () => {
+            linkedList.deleteFromEnd();
+        });
+
+        document.getElementById('deleteAtPosition').addEventListener('click', () => {
+            const position = parseInt(document.getElementById('deletePosition').value);
+            if (isNaN(position)) {
+                showMessage('Please enter a valid position', 'error', messageDisplay);
+                return;
+            }
+            const result = linkedList.deleteAtPosition(position);
+            if (result) {
+                document.getElementById('deletePosition').value = '';
+            }
+        });
+
+        document.getElementById('searchNode').addEventListener('click', async () => {
+            const value = parseInt(document.getElementById('searchValue').value);
+            if (isNaN(value)) {
+                showMessage('Please enter a valid number to search', 'error', messageDisplay);
+                return;
+            }
+            const { index } = await linkedList.search(value);
+            if (index !== -1) {
+                showMessage(`Node found at position ${index}`, 'success', messageDisplay);
+                highlightNode(value);
+            } else {
+                showMessage(`Sorry, node with ${value} is not found`, 'error', searchMessage);
+            }
+            document.getElementById('searchValue').value = '';
+        });
+
+        document.getElementById('toggleCircular').addEventListener('click', () => {
+            linkedList.toggleCircularMode();
+        });
+
+        document.getElementById('detectCycle').addEventListener('click', async () => {
+            const { hasCycle, meetingNode } = await linkedList.detectCycle();
+            if (hasCycle) {
+                showMessage(`Cycle detected at node ${meetingNode.value}`, 'success', messageDisplay);
+            } else {
+                showMessage('No cycle detected', 'error', messageDisplay);
+            }
+        });
+
+        document.getElementById('sortList').addEventListener('click', () => {
+            linkedList.sortList();
+        });
+
+        document.getElementById('rotateList').addEventListener('click', () => {
+            const k = parseInt(document.getElementById('rotateK').value);
+            if (isNaN(k)) {
+                showMessage('Please enter a valid number of positions to rotate', 'error', messageDisplay);
+                return;
+            }
+            linkedList.rotateList(k);
+            document.getElementById('rotateK').value = '';
+        });
+
+        document.getElementById('findMiddleNode').addEventListener('click', () => {
+            linkedList.findMiddleNode();
+        });
+
+        document.getElementById('reverseList').addEventListener('click', () => {
+            linkedList.reverse();
+        });
+
+        document.getElementById('clearList').addEventListener('click', () => {
+            linkedList.clear();
+        });
+
+        document.getElementById('processNL').addEventListener('click', () => {
+            const input = document.getElementById('nlInput').value;
+            if (input) {
+                linkedList.processNaturalLanguage(input);
+                document.getElementById('nlInput').value = '';
+            } else {
+                showMessage('Please enter a command', 'error', messageDisplay);
+            }
+        });
+
+        document.getElementById('generateTestCase').addEventListener('click', () => {
+            linkedList.generateTestCase();
+        });
+
+        // Initialize chart on page load
+        linkedList.initializeChart();
+        updateStats();
+        updateAnalytics();
+    </script>
+</body>
+</html>
